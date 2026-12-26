@@ -1,3 +1,5 @@
+const { describe, beforeEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 const path = require("path");
 
 describe("Plain Text sample fixture", () => {
@@ -7,17 +9,20 @@ describe("Plain Text sample fixture", () => {
   });
 
   it("parses prose without injecting annotation or link grammars", async () => {
-    const editor = await lumine.workspace.open(path.join(__dirname, "fixtures", "sample.txt"));
+    const editor = await lumine.workspace.open(
+      path.join(__dirname, "../../spec/fixtures", "sample.txt"),
+    );
     const languageMode = editor.getBuffer().getLanguageMode();
     await languageMode.ready;
     await editor.whenGrammarSettled();
 
-    expect(editor.getGrammar().scopeName).toBe("text.plain");
-    expect(
+    assert.equal(editor.getGrammar().scopeName, "text.plain");
+    assert.equal(
       editor.getSyntaxNodeAtBufferPosition([0, 0], (node) => node.type === "document").hasError,
-    ).toBe(false);
-    expect(languageMode.getAllInjectionLayers()).toEqual([]);
-    expect(editor.scopeDescriptorForBufferPosition([4, 0]).getScopesArray()).toEqual([
+      false,
+    );
+    assert.deepEqual(languageMode.getAllInjectionLayers(), []);
+    assert.deepEqual(editor.scopeDescriptorForBufferPosition([4, 0]).getScopesArray(), [
       "text.plain",
       "meta.paragraph.text",
     ]);

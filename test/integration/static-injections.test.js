@@ -1,8 +1,10 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 
 const packagePath = (name) => {
-  const sibling = path.resolve(__dirname, "..", "..", name);
+  const sibling = path.resolve(__dirname, "../../..", name);
   return fs.existsSync(sibling) ? sibling : name;
 };
 
@@ -24,9 +26,9 @@ describe("Plain Text without injections", () => {
       "ordinary prose\nTODO finish this line\nFIXME CHANGED XXX IDEA HACK NOTE REVIEW NB BUG QUESTION COMBAK TEMP DEBUG OPTIMIZE WARNING\nhttps://example.com\n",
     );
     await editor.whenGrammarSettled();
-    expect(editor.languageMode.getAllInjectionLayers()).toEqual([]);
+    assert.deepEqual(editor.languageMode.getAllInjectionLayers(), []);
     for (const row of [0, 1, 2, 3]) {
-      expect(editor.scopeDescriptorForBufferPosition([row, 0]).getScopesArray()).toEqual([
+      assert.deepEqual(editor.scopeDescriptorForBufferPosition([row, 0]).getScopesArray(), [
         "text.plain",
         "meta.paragraph.text",
       ]);
@@ -40,8 +42,8 @@ describe("Plain Text without injections", () => {
       "TODO https://example.com\n",
     );
     await editor.whenGrammarSettled();
-    expect(editor.languageMode.getAllInjectionLayers()).toEqual([]);
-    expect(editor.scopeDescriptorForBufferPosition([0, 0]).getScopesArray()).toEqual([
+    assert.deepEqual(editor.languageMode.getAllInjectionLayers(), []);
+    assert.deepEqual(editor.scopeDescriptorForBufferPosition([0, 0]).getScopesArray(), [
       "text.plain",
       "meta.paragraph.text",
     ]);

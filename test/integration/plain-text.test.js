@@ -1,3 +1,5 @@
+const { describe, beforeEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 describe("Plain Text grammar", () => {
   let grammar = null;
 
@@ -9,11 +11,11 @@ describe("Plain Text grammar", () => {
   });
 
   it("parses the grammar", () => {
-    expect(grammar).toBeTruthy();
-    expect(grammar.scopeName).toBe("text.plain");
-    expect(grammar.type).toBe("tree-sitter");
-    expect(grammar.packageName).toBe("language-text");
-    expect(grammar.injectionNames).toEqual(["text", "plain", "plaintext"]);
+    assert.ok(grammar);
+    assert.equal(grammar.scopeName, "text.plain");
+    assert.equal(grammar.type, "tree-sitter");
+    assert.equal(grammar.packageName, "language-text");
+    assert.deepEqual(grammar.injectionNames, ["text", "plain", "plaintext"]);
   });
 
   async function parse(text) {
@@ -22,20 +24,25 @@ describe("Plain Text grammar", () => {
     editor.setText(text);
     await editor.languageMode.ready;
     await editor.languageMode.atTransactionEnd();
-    expect(
+    assert.equal(
       editor.getSyntaxNodeAtBufferPosition([0, 0], (node) => node.type === "document").hasError,
-    ).toBe(false);
+      false,
+    );
     return editor;
   }
 
   function expectDocumentShape(editor, lineCounts) {
     const root = editor.getSyntaxNodeAtBufferPosition([0, 0], (node) => !node.parent);
-    expect(root.type).toBe("document");
+    assert.equal(root.type, "document");
     const paragraphs = root.descendantsOfType("paragraph");
-    expect(paragraphs.map((node) => node.type)).toEqual(lineCounts.map(() => "paragraph"));
-    expect(
+    assert.deepEqual(
+      paragraphs.map((node) => node.type),
+      lineCounts.map(() => "paragraph"),
+    );
+    assert.deepEqual(
       paragraphs.map((paragraph) => paragraph.descendantsOfType("line").map((node) => node.type)),
-    ).toEqual(lineCounts.map((count) => Array(count).fill("line")));
+      lineCounts.map((count) => Array(count).fill("line")),
+    );
   }
 
   it("builds paragraph and line nodes for plain text", async () => {
@@ -71,19 +78,26 @@ describe("Plain Text grammar", () => {
     await editor.languageMode.atTransactionEnd();
 
     expectDocumentShape(editor, [130]);
-    expect(editor.scopeDescriptorForBufferPosition([129, 0]).getScopesArray()).toContain(
-      "meta.paragraph.text",
+    assert.ok(
+      editor
+        .scopeDescriptorForBufferPosition([129, 0])
+        .getScopesArray()
+        .includes("meta.paragraph.text"),
     );
-    expect(
+    assert.equal(
       editor.getSyntaxNodeAtBufferPosition([0, 0], (node) => node.type === "document").hasError,
-    ).toBe(false);
+      false,
+    );
   });
 
   it("preserves the standard plain-text paragraph scope", async () => {
     const editor = await parse("Plain text paragraph.\n");
 
-    expect(editor.scopeDescriptorForBufferPosition([0, 0]).getScopesArray()).toContain(
-      "meta.paragraph.text",
+    assert.ok(
+      editor
+        .scopeDescriptorForBufferPosition([0, 0])
+        .getScopesArray()
+        .includes("meta.paragraph.text"),
     );
   });
 
@@ -101,17 +115,20 @@ describe("Plain Text grammar", () => {
       );
       await editor.languageMode.atTransactionEnd();
       expectDocumentShape(editor, Array(count).fill(1));
-      expect(editor.scopeDescriptorForBufferPosition([index * 2, 0]).getScopesArray()).toContain(
-        "meta.paragraph.text",
+      assert.ok(
+        editor
+          .scopeDescriptorForBufferPosition([index * 2, 0])
+          .getScopesArray()
+          .includes("meta.paragraph.text"),
       );
     }
   });
 
   it("keeps TODO markers and similar words as ordinary prose", async () => {
     const editor = await parse("TODO fix this\nxTODO\nTODOs\nsubTODO\n");
-    expect(editor.languageMode.getAllInjectionLayers()).toEqual([]);
+    assert.deepEqual(editor.languageMode.getAllInjectionLayers(), []);
     for (const row of [0, 1, 2, 3]) {
-      expect(editor.scopeDescriptorForBufferPosition([row, 0]).getScopesArray()).toEqual([
+      assert.deepEqual(editor.scopeDescriptorForBufferPosition([row, 0]).getScopesArray(), [
         "text.plain",
         "meta.paragraph.text",
       ]);
